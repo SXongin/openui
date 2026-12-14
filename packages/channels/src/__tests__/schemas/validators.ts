@@ -14,6 +14,7 @@
  */
 import { validateBlockKit } from "@tightknitai/slack-block-kit-validator";
 import type { DiscordMessage, DiscordModal } from "../../discord";
+import type { FeishuCard } from "../../feishu";
 import type { SlackBlock } from "../../slack";
 import type { TgCard } from "../../telegram";
 import type { WaMessage } from "../../whatsapp";
@@ -388,5 +389,217 @@ export function validateDiscordModal(modal: DiscordModal): string[] {
       out.push(`${where}: unsupported label child type ${c.type}`);
     }
   });
+  return out;
+}
+
+// --- Feishu ---
+
+const FEISHU_ELEMENT_ID = /^[A-Za-z][A-Za-z0-9_]{0,19}$/;
+const FEISHU_TABLE_TYPES = ["text", "options", "persons", "numbers", "date"];
+
+/**
+ * Feishu card JSON 2.0 has no official machine-readable schema; these checks
+ * encode the documented constraints and the errors the live API actually
+ * returned (notably globally-unique `name`, form nesting, and table/chart
+ * placement).
+ */
+export function validateFeishu(card: FeishuCard): string[] {
+  const out: string[] = [];
+  if (card?.schema !== "2.0") out.push("schema must be 2.0");
+  if (card?.config?.update_multi !== true) out.push("config.update_multi must be true");
+  if (!Array.isArray(card?.body?.elements)) {
+    out.push("body.elements must be an array");
+    return out;
+  }
+
+  const names = new Set<string>();
+  const ids = new Set<string>();
+  let count = 0;
+  let tables = 0;
+  let charts = 0;
+
+  const addName = (name: unknown, where: string) => {
+    if (typeof name !== "string" || !name) {
+      out.push(`${where}: missing name`);
+      return;
+    }
+    if (names.has(name)) out.push(`${where}: duplicate name "${name}" (names must be unique)`);
+    names.add(name);
+  };
+
+  const addId = (id: unknown, where: string) => {
+    if (id === undefined) return;
+    if (typeof id !== "string" || !FEISHU_ELEMENT_ID.test(id)) {
+      out.push(`${where}: element_id "${id}" must match ${FEISHU_ELEMENT_ID}`);
+      return;
+    }
+    if (ids.has(id)) out.push(`${where}: duplicate element_id "${id}"`);
+    ids.add(id);
+  };
+
+  const checkText = (text: any, where: string) => {
+    if (!text || text.tag !== "plain_text" || typeof text.content !== "string") {
+      out.push(`${where}: text must be { tag: "plain_text", content: string }`);
+    }
+  };
+
+  const walk = (e: any, where: string, inForm = false, top = false) => {
+    count += 1;
+    if (!e || typeof e !== "object") {
+      out.push(`${where}: element must be an object`);
+      return;
+    }
+    addId(e.element_id, where);
+
+    switch (e.tag) {
+      case "markdown":
+        if (typeof e.content !== "string") out.push(`${where}: markdown.content must be a string`);
+        break;
+      case "div":
+        checkText(e.text, `${where}.text`);
+        break;
+      case "hr":
+        break;
+      case "column_set": {
+        if (!Array.isArray(e.columns) || !e.columns.length) {
+          out.push(`${where}: column_set needs columns`);
+        }
+        (e.columns ?? []).forEach((c: any, i: number) => {
+          if (c?.tag !== "column") out.push(`${where}.columns[${i}]: tag must be column`);
+          if (!Array.isArray(c?.elements)) {
+            out.push(`${where}.columns[${i}]: elements must be an array`);
+          }
+          (c?.elements ?? []).forEach((x: any, j: number) =>
+            walk(x, `${where}.columns[${i}].elements[${j}]`, inForm),
+          );
+        });
+        break;
+      }
+      case "table": {
+        tables += 1;
+        if (inForm) out.push(`${where}: form cannot contain table`);
+        if (!top) out.push(`${where}: table must be at the card root`);
+        const cols = e.columns;
+        if (!Array.isArray(cols) || !cols.length) out.push(`${where}: table needs columns`);
+        const seen = new Set<string>();
+        (cols ?? []).forEach((c: any, i: number) => {
+          if (typeof c?.name !== "string" || !c.name) {
+            out.push(`${where}.columns[${i}]: missing name`);
+          } else if (seen.has(c.name)) {
+            out.push(`${where}.columns[${i}]: duplicate column name "${c.name}"`);
+          }
+          if (c?.name) seen.add(c.name);
+          if (typeof c?.display_name !== "string") {
+            out.push(`${where}.columns[${i}]: missing display_name`);
+          }
+          if (!FEISHU_TABLE_TYPES.includes(c?.data_type)) {
+            out.push(`${where}.columns[${i}]: bad data_type "${c?.data_type}"`);
+          }
+        });
+        if (!Array.isArray(e.rows)) out.push(`${where}: table.rows must be an array`);
+        (e.rows ?? []).forEach((r: any, i: number) => {
+          for (const c of cols ?? []) {
+            if (!(c.name in (r ?? {}))) out.push(`${where}.rows[${i}]: missing "${c.name}"`);
+          }
+        });
+        if (
+          e.page_size !== undefined &&
+          (typeof e.page_size !== "number" || e.page_size < 1 || e.page_size > 10)
+        ) {
+          out.push(`${where}: page_size must be 1-10`);
+        }
+        break;
+      }
+      case "chart": {
+        charts += 1;
+        if (inForm) out.push(`${where}: form cannot contain chart`);
+        if (!top) out.push(`${where}: chart must be at the card root`);
+        if (!e.chart_spec || typeof e.chart_spec !== "object") {
+          out.push(`${where}: chart_spec is required`);
+        }
+        break;
+      }
+      case "select_static":
+      case "multi_select_static": {
+        addName(e.name, where);
+        if (!Array.isArray(e.options) || !e.options.length) {
+          out.push(`${where}: ${e.tag} needs options`);
+        }
+        const values = new Set<string>();
+        (e.options ?? []).forEach((o: any, i: number) => {
+          checkText(o?.text, `${where}.options[${i}]`);
+          if (typeof o?.value !== "string" || !o.value) {
+            out.push(`${where}.options[${i}]: missing value`);
+          } else if (values.has(o.value)) {
+            out.push(`${where}.options[${i}]: duplicate option value "${o.value}"`);
+          } else {
+            values.add(o.value);
+          }
+        });
+        if (e.behaviors !== undefined && !Array.isArray(e.behaviors)) {
+          out.push(`${where}: behaviors must be an array`);
+        }
+        break;
+      }
+      case "input":
+        addName(e.name, where);
+        if (
+          e.input_type !== undefined &&
+          !["text", "multiline_text", "password"].includes(e.input_type)
+        ) {
+          out.push(`${where}: bad input_type "${e.input_type}"`);
+        }
+        if (typeof e.default_value === "string" && e.default_value.length > 1000) {
+          out.push(`${where}: default_value over 1000 chars`);
+        }
+        break;
+      case "date_picker":
+        addName(e.name, where);
+        break;
+      case "button": {
+        if (e.name !== undefined) addName(e.name, where);
+        checkText(e.text, `${where}.text`);
+        if (e.behaviors !== undefined && !Array.isArray(e.behaviors)) {
+          out.push(`${where}: behaviors must be an array`);
+        }
+        if (e.form_action_type !== undefined && !["submit", "reset"].includes(e.form_action_type)) {
+          out.push(`${where}: bad form_action_type "${e.form_action_type}"`);
+        }
+        if (e.form_action_type && !inForm) {
+          out.push(`${where}: form_action_type is only allowed inside a form`);
+        }
+        break;
+      }
+      case "form": {
+        if (inForm) out.push(`${where}: form cannot be nested`);
+        if (!top) out.push(`${where}: form must be at the card root`);
+        addName(e.name, where);
+        if (!Array.isArray(e.elements) || !e.elements.length) {
+          out.push(`${where}: form needs elements`);
+        }
+        const submits = (e.elements ?? []).filter(
+          (x: any) => x?.tag === "button" && x?.form_action_type === "submit",
+        );
+        if (submits.length !== 1) {
+          out.push(`${where}: form must have exactly one submit button (found ${submits.length})`);
+        }
+        (e.elements ?? []).forEach((x: any, i: number) => walk(x, `${where}.elements[${i}]`, true));
+        break;
+      }
+      default:
+        out.push(`${where}: unknown tag "${e.tag}"`);
+    }
+  };
+
+  card.body.elements.forEach((e, i) => walk(e, `body.elements[${i}]`, false, true));
+
+  if (count > 200) out.push(`card has ${count} elements (max 200)`);
+  if (tables > 5) out.push(`card has ${tables} tables (max 5)`);
+  if (charts > 5) out.push(`card has ${charts} charts (max 5)`);
+  if (card.header) {
+    if (card.header.title?.tag !== "plain_text" || typeof card.header.title?.content !== "string") {
+      out.push("header.title must be plain_text");
+    }
+  }
   return out;
 }

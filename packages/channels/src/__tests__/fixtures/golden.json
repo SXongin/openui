@@ -1852,6 +1852,613 @@
       "$saved": null
     }
   },
+  "render:feishuCounter": {
+    "output": {
+      "schema": "2.0",
+      "config": {
+        "update_multi": true
+      },
+      "header": {
+        "title": {
+          "tag": "plain_text",
+          "content": "Counter"
+        },
+        "template": "blue"
+      },
+      "body": {
+        "elements": [
+          {
+            "tag": "markdown",
+            "content": "Count is **0**"
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "flow",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "+1"
+                    },
+                    "type": "default",
+                    "name": "inc",
+                    "behaviors": [
+                      {
+                        "type": "callback",
+                        "value": {
+                          "actionId": "inc"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "-1"
+                    },
+                    "type": "default",
+                    "name": "dec",
+                    "behaviors": [
+                      {
+                        "type": "callback",
+                        "value": {
+                          "actionId": "dec"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Reset"
+                    },
+                    "type": "default",
+                    "name": "reset",
+                    "behaviors": [
+                      {
+                        "type": "callback",
+                        "value": {
+                          "actionId": "reset"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "text": "Counter",
+    "actionMap": {
+      "inc": {
+        "kind": "action",
+        "plan": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$count",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "+",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$count"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "dec": {
+        "kind": "action",
+        "plan": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$count",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "-",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$count"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "reset": {
+        "kind": "action",
+        "plan": {
+          "steps": [
+            {
+              "type": "reset",
+              "targets": [
+                "$count"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "charts": [],
+    "forms": {},
+    "state": {
+      "$count": 0
+    }
+  },
+  "render:feishuContent": {
+    "output": {
+      "schema": "2.0",
+      "config": {
+        "update_multi": true
+      },
+      "header": {
+        "title": {
+          "tag": "plain_text",
+          "content": "Sprint status"
+        },
+        "template": "blue"
+      },
+      "body": {
+        "elements": [
+          {
+            "tag": "markdown",
+            "content": "Open issues: **8**"
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "bisect",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Open**\n8"
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Done**\n5"
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Status**\nOn track"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "hr"
+          },
+          {
+            "tag": "table",
+            "page_size": 3,
+            "row_height": "auto",
+            "header_style": {
+              "text_align": "left",
+              "text_size": "normal",
+              "background_style": "none",
+              "text_color": "grey",
+              "bold": true,
+              "lines": 1
+            },
+            "columns": [
+              {
+                "name": "c0",
+                "display_name": "Task",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              },
+              {
+                "name": "c1",
+                "display_name": "Owner",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              },
+              {
+                "name": "c2",
+                "display_name": "State",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              }
+            ],
+            "rows": [
+              {
+                "c0": "Login fix",
+                "c1": "Ada",
+                "c2": "Done"
+              },
+              {
+                "c0": "Card API",
+                "c1": "Linus",
+                "c2": "In progress"
+              },
+              {
+                "c0": "Docs",
+                "c1": "Grace",
+                "c2": "Todo"
+              }
+            ]
+          },
+          {
+            "tag": "chart",
+            "element_id": "chart_0",
+            "aspect_ratio": "16:9",
+            "chart_spec": {
+              "type": "bar",
+              "data": [
+                {
+                  "id": "data",
+                  "values": [
+                    {
+                      "category": "Todo",
+                      "value": 5
+                    },
+                    {
+                      "category": "Doing",
+                      "value": 3
+                    },
+                    {
+                      "category": "Done",
+                      "value": 8
+                    }
+                  ]
+                }
+              ],
+              "xField": "category",
+              "yField": "value",
+              "title": {
+                "text": "Issues by state"
+              }
+            }
+          },
+          {
+            "tag": "markdown",
+            "content": "> Ship early, ship often"
+          },
+          {
+            "tag": "markdown",
+            "content": "```bash\nnpm start\n```"
+          },
+          {
+            "tag": "markdown",
+            "content": "1. first\n2. second"
+          },
+          {
+            "tag": "markdown",
+            "content": "[team](https://example.com/x.png)"
+          },
+          {
+            "tag": "markdown",
+            "content": "Some **bold** and [a link](https://example.com)"
+          },
+          {
+            "tag": "div",
+            "text": {
+              "tag": "plain_text",
+              "content": "Updated just now",
+              "text_size": "notation",
+              "text_color": "grey"
+            }
+          },
+          {
+            "tag": "select_static",
+            "name": "priority",
+            "placeholder": {
+              "tag": "plain_text",
+              "content": "priority"
+            },
+            "initial_option": "High",
+            "options": [
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "High"
+                },
+                "value": "high"
+              },
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "Low"
+                },
+                "value": "low"
+              },
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "All"
+                },
+                "value": "all"
+              }
+            ],
+            "behaviors": [
+              {
+                "type": "callback",
+                "value": {
+                  "actionId": "sel"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "flow",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Docs"
+                    },
+                    "type": "default",
+                    "behaviors": [
+                      {
+                        "type": "open_url",
+                        "default_url": "https://example.com/docs"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "form",
+            "name": "f_frm",
+            "elements": [
+              {
+                "tag": "input",
+                "name": "title",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Title"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Title"
+                },
+                "default_value": ""
+              },
+              {
+                "tag": "input",
+                "name": "desc",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Description"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Description"
+                },
+                "default_value": "",
+                "input_type": "multiline_text"
+              },
+              {
+                "tag": "input",
+                "name": "points",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Points"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Points"
+                },
+                "default_value": "3"
+              },
+              {
+                "tag": "select_static",
+                "name": "team",
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "team"
+                },
+                "initial_option": "Core",
+                "options": [
+                  {
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Core"
+                    },
+                    "value": "core"
+                  },
+                  {
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Web"
+                    },
+                    "value": "web"
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "name": "frm",
+                "text": {
+                  "tag": "plain_text",
+                  "content": "Create"
+                },
+                "type": "primary",
+                "form_action_type": "submit",
+                "value": {
+                  "actionId": "frm"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "markdown",
+            "content": "Priority: high · Open: 8 · Saved: no"
+          }
+        ]
+      }
+    },
+    "text": "Sprint status",
+    "actionMap": {
+      "sel": {
+        "kind": "input",
+        "target": "$priority"
+      }
+    },
+    "charts": [
+      {
+        "id": "chart_0",
+        "type": "bar",
+        "labels": [
+          "Todo",
+          "Doing",
+          "Done"
+        ],
+        "values": [
+          5,
+          3,
+          8
+        ],
+        "title": "Issues by state"
+      }
+    ],
+    "forms": {
+      "frm": {
+        "title": "New task",
+        "submit": "Create",
+        "fields": [
+          {
+            "target": "$title",
+            "kind": "text",
+            "label": "Title",
+            "initial": ""
+          },
+          {
+            "target": "$desc",
+            "kind": "textarea",
+            "label": "Description",
+            "initial": ""
+          },
+          {
+            "target": "$points",
+            "kind": "number",
+            "label": "Points",
+            "initial": 3
+          },
+          {
+            "target": "$team",
+            "kind": "select",
+            "label": "team",
+            "initial": "core",
+            "options": [
+              {
+                "value": "core",
+                "label": "Core"
+              },
+              {
+                "value": "web",
+                "label": "Web"
+              }
+            ]
+          }
+        ],
+        "action": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$saved",
+              "valueAST": {
+                "k": "Str",
+                "v": "yes"
+              }
+            },
+            {
+              "type": "set",
+              "target": "$issues",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "+",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$issues"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "state": {
+      "$issues": 8,
+      "$priority": "high",
+      "$title": "",
+      "$desc": "",
+      "$points": 3,
+      "$team": "core",
+      "$saved": "no"
+    }
+  },
   "render:teamsCounter": {
     "output": {
       "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
@@ -3600,6 +4207,1054 @@
       "$priority": "high",
       "$goal": 250,
       "$note": "stretch",
+      "$saved": "yes"
+    }
+  },
+  "feishu:action:inc": {
+    "output": {
+      "schema": "2.0",
+      "config": {
+        "update_multi": true
+      },
+      "header": {
+        "title": {
+          "tag": "plain_text",
+          "content": "Counter"
+        },
+        "template": "blue"
+      },
+      "body": {
+        "elements": [
+          {
+            "tag": "markdown",
+            "content": "Count is **1**"
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "flow",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "+1"
+                    },
+                    "type": "default",
+                    "name": "inc",
+                    "behaviors": [
+                      {
+                        "type": "callback",
+                        "value": {
+                          "actionId": "inc"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "-1"
+                    },
+                    "type": "default",
+                    "name": "dec",
+                    "behaviors": [
+                      {
+                        "type": "callback",
+                        "value": {
+                          "actionId": "dec"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Reset"
+                    },
+                    "type": "default",
+                    "name": "reset",
+                    "behaviors": [
+                      {
+                        "type": "callback",
+                        "value": {
+                          "actionId": "reset"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "text": "Counter",
+    "actionMap": {
+      "inc": {
+        "kind": "action",
+        "plan": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$count",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "+",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$count"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "dec": {
+        "kind": "action",
+        "plan": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$count",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "-",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$count"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "reset": {
+        "kind": "action",
+        "plan": {
+          "steps": [
+            {
+              "type": "reset",
+              "targets": [
+                "$count"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "charts": [],
+    "forms": {},
+    "state": {
+      "$count": 1
+    }
+  },
+  "feishu:action:sel=low": {
+    "output": {
+      "schema": "2.0",
+      "config": {
+        "update_multi": true
+      },
+      "header": {
+        "title": {
+          "tag": "plain_text",
+          "content": "Sprint status"
+        },
+        "template": "blue"
+      },
+      "body": {
+        "elements": [
+          {
+            "tag": "markdown",
+            "content": "Open issues: **8**"
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "bisect",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Open**\n8"
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Done**\n5"
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Status**\nOn track"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "hr"
+          },
+          {
+            "tag": "table",
+            "page_size": 3,
+            "row_height": "auto",
+            "header_style": {
+              "text_align": "left",
+              "text_size": "normal",
+              "background_style": "none",
+              "text_color": "grey",
+              "bold": true,
+              "lines": 1
+            },
+            "columns": [
+              {
+                "name": "c0",
+                "display_name": "Task",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              },
+              {
+                "name": "c1",
+                "display_name": "Owner",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              },
+              {
+                "name": "c2",
+                "display_name": "State",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              }
+            ],
+            "rows": [
+              {
+                "c0": "Login fix",
+                "c1": "Ada",
+                "c2": "Done"
+              },
+              {
+                "c0": "Card API",
+                "c1": "Linus",
+                "c2": "In progress"
+              },
+              {
+                "c0": "Docs",
+                "c1": "Grace",
+                "c2": "Todo"
+              }
+            ]
+          },
+          {
+            "tag": "chart",
+            "element_id": "chart_0",
+            "aspect_ratio": "16:9",
+            "chart_spec": {
+              "type": "bar",
+              "data": [
+                {
+                  "id": "data",
+                  "values": [
+                    {
+                      "category": "Todo",
+                      "value": 5
+                    },
+                    {
+                      "category": "Doing",
+                      "value": 3
+                    },
+                    {
+                      "category": "Done",
+                      "value": 8
+                    }
+                  ]
+                }
+              ],
+              "xField": "category",
+              "yField": "value",
+              "title": {
+                "text": "Issues by state"
+              }
+            }
+          },
+          {
+            "tag": "markdown",
+            "content": "> Ship early, ship often"
+          },
+          {
+            "tag": "markdown",
+            "content": "```bash\nnpm start\n```"
+          },
+          {
+            "tag": "markdown",
+            "content": "1. first\n2. second"
+          },
+          {
+            "tag": "markdown",
+            "content": "[team](https://example.com/x.png)"
+          },
+          {
+            "tag": "markdown",
+            "content": "Some **bold** and [a link](https://example.com)"
+          },
+          {
+            "tag": "div",
+            "text": {
+              "tag": "plain_text",
+              "content": "Updated just now",
+              "text_size": "notation",
+              "text_color": "grey"
+            }
+          },
+          {
+            "tag": "select_static",
+            "name": "priority",
+            "placeholder": {
+              "tag": "plain_text",
+              "content": "priority"
+            },
+            "initial_option": "Low",
+            "options": [
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "High"
+                },
+                "value": "high"
+              },
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "Low"
+                },
+                "value": "low"
+              },
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "All"
+                },
+                "value": "all"
+              }
+            ],
+            "behaviors": [
+              {
+                "type": "callback",
+                "value": {
+                  "actionId": "sel"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "flow",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Docs"
+                    },
+                    "type": "default",
+                    "behaviors": [
+                      {
+                        "type": "open_url",
+                        "default_url": "https://example.com/docs"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "form",
+            "name": "f_frm",
+            "elements": [
+              {
+                "tag": "input",
+                "name": "title",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Title"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Title"
+                },
+                "default_value": ""
+              },
+              {
+                "tag": "input",
+                "name": "desc",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Description"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Description"
+                },
+                "default_value": "",
+                "input_type": "multiline_text"
+              },
+              {
+                "tag": "input",
+                "name": "points",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Points"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Points"
+                },
+                "default_value": "3"
+              },
+              {
+                "tag": "select_static",
+                "name": "team",
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "team"
+                },
+                "initial_option": "Core",
+                "options": [
+                  {
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Core"
+                    },
+                    "value": "core"
+                  },
+                  {
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Web"
+                    },
+                    "value": "web"
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "name": "frm",
+                "text": {
+                  "tag": "plain_text",
+                  "content": "Create"
+                },
+                "type": "primary",
+                "form_action_type": "submit",
+                "value": {
+                  "actionId": "frm"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "markdown",
+            "content": "Priority: low · Open: 8 · Saved: no"
+          }
+        ]
+      }
+    },
+    "text": "Sprint status",
+    "actionMap": {
+      "sel": {
+        "kind": "input",
+        "target": "$priority"
+      }
+    },
+    "charts": [
+      {
+        "id": "chart_0",
+        "type": "bar",
+        "labels": [
+          "Todo",
+          "Doing",
+          "Done"
+        ],
+        "values": [
+          5,
+          3,
+          8
+        ],
+        "title": "Issues by state"
+      }
+    ],
+    "forms": {
+      "frm": {
+        "title": "New task",
+        "submit": "Create",
+        "fields": [
+          {
+            "target": "$title",
+            "kind": "text",
+            "label": "Title",
+            "initial": ""
+          },
+          {
+            "target": "$desc",
+            "kind": "textarea",
+            "label": "Description",
+            "initial": ""
+          },
+          {
+            "target": "$points",
+            "kind": "number",
+            "label": "Points",
+            "initial": 3
+          },
+          {
+            "target": "$team",
+            "kind": "select",
+            "label": "team",
+            "initial": "core",
+            "options": [
+              {
+                "value": "core",
+                "label": "Core"
+              },
+              {
+                "value": "web",
+                "label": "Web"
+              }
+            ]
+          }
+        ],
+        "action": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$saved",
+              "valueAST": {
+                "k": "Str",
+                "v": "yes"
+              }
+            },
+            {
+              "type": "set",
+              "target": "$issues",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "+",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$issues"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "state": {
+      "$issues": 8,
+      "$priority": "low",
+      "$title": "",
+      "$desc": "",
+      "$points": 3,
+      "$team": "core",
+      "$saved": "no"
+    }
+  },
+  "feishu:submit:save": {
+    "output": {
+      "schema": "2.0",
+      "config": {
+        "update_multi": true
+      },
+      "header": {
+        "title": {
+          "tag": "plain_text",
+          "content": "Sprint status"
+        },
+        "template": "blue"
+      },
+      "body": {
+        "elements": [
+          {
+            "tag": "markdown",
+            "content": "Open issues: **9**"
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "bisect",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Open**\n9"
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Done**\n5"
+                  }
+                ]
+              },
+              {
+                "tag": "column",
+                "width": "weighted",
+                "weight": 1,
+                "elements": [
+                  {
+                    "tag": "markdown",
+                    "content": "**Status**\nOn track"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "hr"
+          },
+          {
+            "tag": "table",
+            "page_size": 3,
+            "row_height": "auto",
+            "header_style": {
+              "text_align": "left",
+              "text_size": "normal",
+              "background_style": "none",
+              "text_color": "grey",
+              "bold": true,
+              "lines": 1
+            },
+            "columns": [
+              {
+                "name": "c0",
+                "display_name": "Task",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              },
+              {
+                "name": "c1",
+                "display_name": "Owner",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              },
+              {
+                "name": "c2",
+                "display_name": "State",
+                "data_type": "text",
+                "horizontal_align": "left",
+                "vertical_align": "top",
+                "width": "auto"
+              }
+            ],
+            "rows": [
+              {
+                "c0": "Login fix",
+                "c1": "Ada",
+                "c2": "Done"
+              },
+              {
+                "c0": "Card API",
+                "c1": "Linus",
+                "c2": "In progress"
+              },
+              {
+                "c0": "Docs",
+                "c1": "Grace",
+                "c2": "Todo"
+              }
+            ]
+          },
+          {
+            "tag": "chart",
+            "element_id": "chart_0",
+            "aspect_ratio": "16:9",
+            "chart_spec": {
+              "type": "bar",
+              "data": [
+                {
+                  "id": "data",
+                  "values": [
+                    {
+                      "category": "Todo",
+                      "value": 5
+                    },
+                    {
+                      "category": "Doing",
+                      "value": 3
+                    },
+                    {
+                      "category": "Done",
+                      "value": 8
+                    }
+                  ]
+                }
+              ],
+              "xField": "category",
+              "yField": "value",
+              "title": {
+                "text": "Issues by state"
+              }
+            }
+          },
+          {
+            "tag": "markdown",
+            "content": "> Ship early, ship often"
+          },
+          {
+            "tag": "markdown",
+            "content": "```bash\nnpm start\n```"
+          },
+          {
+            "tag": "markdown",
+            "content": "1. first\n2. second"
+          },
+          {
+            "tag": "markdown",
+            "content": "[team](https://example.com/x.png)"
+          },
+          {
+            "tag": "markdown",
+            "content": "Some **bold** and [a link](https://example.com)"
+          },
+          {
+            "tag": "div",
+            "text": {
+              "tag": "plain_text",
+              "content": "Updated just now",
+              "text_size": "notation",
+              "text_color": "grey"
+            }
+          },
+          {
+            "tag": "select_static",
+            "name": "priority",
+            "placeholder": {
+              "tag": "plain_text",
+              "content": "priority"
+            },
+            "initial_option": "High",
+            "options": [
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "High"
+                },
+                "value": "high"
+              },
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "Low"
+                },
+                "value": "low"
+              },
+              {
+                "text": {
+                  "tag": "plain_text",
+                  "content": "All"
+                },
+                "value": "all"
+              }
+            ],
+            "behaviors": [
+              {
+                "type": "callback",
+                "value": {
+                  "actionId": "sel"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "column_set",
+            "flex_mode": "flow",
+            "horizontal_spacing": "8px",
+            "columns": [
+              {
+                "tag": "column",
+                "width": "auto",
+                "elements": [
+                  {
+                    "tag": "button",
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Docs"
+                    },
+                    "type": "default",
+                    "behaviors": [
+                      {
+                        "type": "open_url",
+                        "default_url": "https://example.com/docs"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "form",
+            "name": "f_frm",
+            "elements": [
+              {
+                "tag": "input",
+                "name": "title",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Title"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Title"
+                },
+                "default_value": "Login bug"
+              },
+              {
+                "tag": "input",
+                "name": "desc",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Description"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Description"
+                },
+                "default_value": "Details",
+                "input_type": "multiline_text"
+              },
+              {
+                "tag": "input",
+                "name": "points",
+                "label": {
+                  "tag": "plain_text",
+                  "content": "Points"
+                },
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "Points"
+                },
+                "default_value": "5"
+              },
+              {
+                "tag": "select_static",
+                "name": "team",
+                "placeholder": {
+                  "tag": "plain_text",
+                  "content": "team"
+                },
+                "initial_option": "Web",
+                "options": [
+                  {
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Core"
+                    },
+                    "value": "core"
+                  },
+                  {
+                    "text": {
+                      "tag": "plain_text",
+                      "content": "Web"
+                    },
+                    "value": "web"
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "name": "frm",
+                "text": {
+                  "tag": "plain_text",
+                  "content": "Create"
+                },
+                "type": "primary",
+                "form_action_type": "submit",
+                "value": {
+                  "actionId": "frm"
+                }
+              }
+            ]
+          },
+          {
+            "tag": "markdown",
+            "content": "Priority: high · Open: 9 · Saved: yes"
+          }
+        ]
+      }
+    },
+    "text": "Sprint status",
+    "actionMap": {
+      "sel": {
+        "kind": "input",
+        "target": "$priority"
+      }
+    },
+    "charts": [
+      {
+        "id": "chart_0",
+        "type": "bar",
+        "labels": [
+          "Todo",
+          "Doing",
+          "Done"
+        ],
+        "values": [
+          5,
+          3,
+          8
+        ],
+        "title": "Issues by state"
+      }
+    ],
+    "forms": {
+      "frm": {
+        "title": "New task",
+        "submit": "Create",
+        "fields": [
+          {
+            "target": "$title",
+            "kind": "text",
+            "label": "Title",
+            "initial": "Login bug"
+          },
+          {
+            "target": "$desc",
+            "kind": "textarea",
+            "label": "Description",
+            "initial": "Details"
+          },
+          {
+            "target": "$points",
+            "kind": "number",
+            "label": "Points",
+            "initial": 5
+          },
+          {
+            "target": "$team",
+            "kind": "select",
+            "label": "team",
+            "initial": "web",
+            "options": [
+              {
+                "value": "core",
+                "label": "Core"
+              },
+              {
+                "value": "web",
+                "label": "Web"
+              }
+            ]
+          }
+        ],
+        "action": {
+          "steps": [
+            {
+              "type": "set",
+              "target": "$saved",
+              "valueAST": {
+                "k": "Str",
+                "v": "yes"
+              }
+            },
+            {
+              "type": "set",
+              "target": "$issues",
+              "valueAST": {
+                "k": "BinOp",
+                "op": "+",
+                "left": {
+                  "k": "StateRef",
+                  "n": "$issues"
+                },
+                "right": {
+                  "k": "Num",
+                  "v": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "state": {
+      "$issues": 9,
+      "$priority": "high",
+      "$title": "Login bug",
+      "$desc": "Details",
+      "$points": 5,
+      "$team": "web",
       "$saved": "yes"
     }
   },

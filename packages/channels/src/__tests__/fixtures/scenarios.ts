@@ -3,6 +3,7 @@
 // golden.test.ts (compare) and generate.ts (regenerate the fixture).
 import { createEngine } from "../../core";
 import { discordChannel, formModal } from "../../discord";
+import { feishuChannel } from "../../feishu";
 import { buildModal, slackChannel } from "../../slack";
 import { teamsChannel } from "../../teams";
 import { telegramChannel } from "../../telegram";
@@ -15,18 +16,21 @@ export async function buildScenarios(): Promise<Record<string, unknown>> {
   const tgEngine = createEngine(telegramChannel);
   const teamsEngine = createEngine(teamsChannel);
   const discordEngine = createEngine(discordChannel);
+  const feishuEngine = createEngine(feishuChannel);
   const out: Record<string, unknown> = {};
 
   for (const [name, source] of Object.entries(samples)) {
     const e = name.startsWith("discord")
       ? discordEngine
-      : name.startsWith("wa")
-        ? waEngine
-        : name.startsWith("teams")
-          ? teamsEngine
-          : name.startsWith("tg")
-            ? tgEngine
-            : engine;
+      : name.startsWith("feishu")
+        ? feishuEngine
+        : name.startsWith("wa")
+          ? waEngine
+          : name.startsWith("teams")
+            ? teamsEngine
+            : name.startsWith("tg")
+              ? tgEngine
+              : engine;
     out[`render:${name}`] = await e.renderState(source);
   }
 
@@ -64,6 +68,29 @@ export async function buildScenarios(): Promise<Record<string, unknown>> {
       actionId: dFormId,
       patch: { $goal: 250, $note: "stretch" },
     },
+  );
+
+  // Feishu interactions: button tap and select pick (edit-in-place model), plus
+  // the inline form submitting all fields in one patch and running its action.
+  const fs0 = await feishuEngine.renderState(samples.feishuCounter);
+  out["feishu:action:inc"] = await feishuEngine.applyAction(
+    samples.feishuCounter,
+    fs0.state,
+    "inc",
+  );
+  const fsc = await feishuEngine.renderState(samples.feishuContent);
+  out["feishu:action:sel=low"] = await feishuEngine.applyAction(
+    samples.feishuContent,
+    fsc.state,
+    "sel",
+    "low",
+  );
+  const feishuFormId = Object.keys(fsc.forms)[0];
+  out["feishu:submit:save"] = await feishuEngine.submitForm(
+    samples.feishuContent,
+    fsc.state,
+    feishuFormId,
+    { $title: "Login bug", $desc: "Details", $points: 5, $team: "web" },
   );
 
   // Telegram interactions: button tap and select pick (edit-in-place model).

@@ -1,6 +1,6 @@
 # @openuidev/channels
 
-> Generative UI for chat platforms — natively-rendered, interactive messages for Slack, Microsoft Teams, Discord, Telegram, and WhatsApp.
+> Generative UI for chat platforms — natively-rendered, interactive messages for Slack, Microsoft Teams, Discord, Telegram, WhatsApp, and Feishu (Lark).
 
 [![npm version](https://img.shields.io/npm/v/%40openuidev%2Fchannels.svg)](https://www.npmjs.com/package/@openuidev/channels)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -86,7 +86,7 @@ newIssue = Form("New issue", "Create", [TextInput("Title", $title)], Action([@Ru
 **Actions and state.** `$variables` are the card's state. Buttons carry actions — `@Set` writes a
 variable, `@Reset` restores its initial value, `@Run` executes a mutation — and inputs (selects,
 date pickers, text boxes, form fields) are bound to variables directly. When a user clicks, the
-library re-runs the *same program* against the updated state and edits the card in place. The
+library re-runs the _same program_ against the updated state and edits the card in place. The
 model is not called again: interactions are deterministic and instant. To make that possible, the
 program and its current state are saved per message in a `MessageStore` you control.
 
@@ -134,18 +134,26 @@ const tools = {
     {
       name: "list_issues",
       description: "Count issues in a given state",
-      inputSchema: { type: "object", properties: { state: { type: "string", enum: ["open", "closed"] } } },
+      inputSchema: {
+        type: "object",
+        properties: { state: { type: "string", enum: ["open", "closed"] } },
+      },
       outputSchema: { type: "object", properties: { total: { type: "number" } } },
     },
     {
       name: "create_issue",
       description: "Create an open issue",
-      inputSchema: { type: "object", properties: { title: { type: "string" } }, required: ["title"] },
+      inputSchema: {
+        type: "object",
+        properties: { title: { type: "string" } },
+        required: ["title"],
+      },
     },
   ],
   provider: {
     async callTool(name: string, args: any) {
-      if (name === "list_issues") return { total: issues.filter((i) => i.state === (args.state ?? "open")).length };
+      if (name === "list_issues")
+        return { total: issues.filter((i) => i.state === (args.state ?? "open")).length };
       if (name === "create_issue") {
         issues.push({ title: String(args.title), state: "open" });
         return { ok: true };
@@ -174,7 +182,11 @@ app.event("app_mention", async ({ event, client }) => {
     system: ui.prompt,
     messages: history,
   });
-  const card = await ui.streamCard(client, { channel: event.channel, thread_ts: threadTs }, textStream);
+  const card = await ui.streamCard(
+    client,
+    { channel: event.channel, thread_ts: threadTs },
+    textStream,
+  );
 
   history.push({ role: "assistant", content: card.source });
   threads.set(threadTs, history);
@@ -217,7 +229,11 @@ const chat = new Chat({ userName: "openui-agent", adapters: { slack } });
 chat.onNewMention(async (thread, message) => {
   await thread.subscribe();
   const { channel, threadTs } = slack.decodeThreadId(thread.id);
-  const { textStream } = streamText({ model: gateway("openai/gpt-5.5"), system: ui.prompt, prompt: message.text });
+  const { textStream } = streamText({
+    model: gateway("openai/gpt-5.5"),
+    system: ui.prompt,
+    prompt: message.text,
+  });
   await ui.streamCard(slack.client, { channel, thread_ts: threadTs }, textStream);
 });
 
@@ -232,34 +248,35 @@ await chat.initialize();
 `@openuidev/channels` is the payload layer: it never owns webhooks or tokens, so it works with any
 transport — Bolt, Vercel's Chat SDK, Bot Framework, or raw HTTP.
 
-| Subpath | Platform | Renders to | Highlights |
-|---|---|---|---|
-| `/slack` | Slack | Block Kit | Native charts, Block Kit streaming, modals, entity selects, edit-in-place |
-| `/teams` | Microsoft Teams | Adaptive Cards 1.5 | Native tables/FactSets/columns, inline forms, edit-in-place |
-| `/discord` | Discord | Components V2 | Accent containers, selects, modal forms, chart attachments, streaming edits, edit-in-place |
-| `/telegram` | Telegram | Bot API Rich Messages | Tables, checklists, in-card charts, inline keyboard, edit-in-place |
-| `/whatsapp` | WhatsApp Cloud API | Interactive messages | Button cards, list menus, chart images |
+| Subpath     | Platform           | Renders to            | Highlights                                                                                   |
+| ----------- | ------------------ | --------------------- | -------------------------------------------------------------------------------------------- |
+| `/slack`    | Slack              | Block Kit             | Native charts, Block Kit streaming, modals, entity selects, edit-in-place                    |
+| `/teams`    | Microsoft Teams    | Adaptive Cards 1.5    | Native tables/FactSets/columns, inline forms, edit-in-place                                  |
+| `/discord`  | Discord            | Components V2         | Accent containers, selects, modal forms, chart attachments, streaming edits, edit-in-place   |
+| `/telegram` | Telegram           | Bot API Rich Messages | Tables, checklists, in-card charts, inline keyboard, edit-in-place                           |
+| `/whatsapp` | WhatsApp Cloud API | Interactive messages  | Button cards, list menus, chart images                                                       |
+| `/feishu`   | Feishu (Lark)      | Card JSON 2.0         | Native tables/charts, inline forms, `card.action.trigger`, edit-in-place, streaming previews |
 
 ## API
 
 ### `createSlackUI(options?)`
 
-| Option | Default | |
-|---|---|---|
-| `tools` | none | `{ specs, provider }` — enables `Query()`/`Mutation()` in both the prompt and the renderer |
-| `store` | `new MemoryStore()` | Where each card's program and state are saved (`MessageStore`: `get`, `save`) |
-| `interval` | `500` | Minimum ms between streamed preview updates (`chat.update` is Tier 3, ~50/min) |
-| `rules` | none | Extra lines appended to the system prompt (house style, tool conventions) |
-| `deliver` | `chat.update` | `({ client, channel, ts, result }) => Promise<void>` — replaces how a finished card is written, e.g. to upload charts as images |
+| Option     | Default             |                                                                                                                                 |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `tools`    | none                | `{ specs, provider }` — enables `Query()`/`Mutation()` in both the prompt and the renderer                                      |
+| `store`    | `new MemoryStore()` | Where each card's program and state are saved (`MessageStore`: `get`, `save`)                                                   |
+| `interval` | `500`               | Minimum ms between streamed preview updates (`chat.update` is Tier 3, ~50/min)                                                  |
+| `rules`    | none                | Extra lines appended to the system prompt (house style, tool conventions)                                                       |
+| `deliver`  | `chat.update`       | `({ client, channel, ts, result }) => Promise<void>` — replaces how a finished card is written, e.g. to upload charts as images |
 
 Returns:
 
-| Member | |
-|---|---|
-| `prompt` | The system prompt for the model |
+| Member                                                    |                                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------------------- |
+| `prompt`                                                  | The system prompt for the model                                       |
 | `streamCard(client, { channel, thread_ts? }, textStream)` | Posts and streams a card; resolves to `{ ts, source, output, state }` |
-| `handleAction(client, payload)` | Handles a raw `block_actions` payload |
-| `handleViewSubmission(client, payload)` | Handles a raw `view_submission` payload from a form modal |
+| `handleAction(client, payload)`                           | Handles a raw `block_actions` payload                                 |
+| `handleViewSubmission(client, payload)`                   | Handles a raw `view_submission` payload from a form modal             |
 
 `client` is any Slack `WebClient` (Bolt's `client`, Chat SDK's `slack.client`, or
 `new WebClient(token)`); `textStream` is any `AsyncIterable<string>` of text deltas. Form modals
@@ -275,20 +292,23 @@ import { createEngine } from "@openuidev/channels";
 import { slackChannel, buildSystemPrompt, createCardPreview } from "@openuidev/channels/slack";
 
 const engine = createEngine(slackChannel, { toolProvider });
-const result = await engine.renderState(source);                    // program -> Block Kit + state
-const next = await engine.applyInteraction(source, result.state, {   // a click -> re-render
-  actionId, value,
+const result = await engine.renderState(source); // program -> Block Kit + state
+const next = await engine.applyInteraction(source, result.state, {
+  // a click -> re-render
+  actionId,
+  value,
 });
 ```
 
-The Teams, Discord, Telegram, and WhatsApp subpaths export the same `*Channel` + `buildSystemPrompt`
+The Teams, Discord, Telegram, WhatsApp, and Feishu subpaths export the same `*Channel` + `buildSystemPrompt`
 pair for `createEngine`.
 
 ## Charts
 
 The model emits `Chart(type, labels, values, title?, series?, xLabel?, yLabel?)` with `bar`,
 `line`, `pie`, or `area`. Slack renders them natively as interactive `data_visualization` blocks
-(up to 2 per message). Teams, Discord, Telegram, and WhatsApp receive PNGs from the opt-in rasterizer at
+(up to 2 per message); Feishu renders native `chart` elements (VChart, up to 5 per card). Teams, Discord,
+Telegram, and WhatsApp receive PNGs from the opt-in rasterizer at
 `@openuidev/channels/ui/charts`, which needs the optional peer dependencies `react`, `react-dom`,
 `recharts` 2, and `@resvg/resvg-js`. recharts 3 is not supported: it lays charts out in effects,
 which never run during server rendering, so it renders an empty chart.

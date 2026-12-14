@@ -165,6 +165,45 @@ ctx = Context("Updated just now")
 root = Root([h, s, f, d, t, c, q, cd, l, img, md, sel, goal, row, ctx])
 `.trim(),
 
+  feishuCounter: `
+$count = 0
+title = Header("Counter")
+label = Section("Count is **" + $count + "**")
+inc = Button("+1", Action([@Set($count, $count + 1)]))
+dec = Button("-1", Action([@Set($count, $count - 1)]))
+reset = Button("Reset", Action([@Reset($count)]))
+row = Actions([inc, dec, reset])
+root = Root([title, label, row])
+`.trim(),
+
+  feishuContent: `
+$issues = 8
+$priority = "high"
+$title = ""
+$desc = ""
+$points = 3
+$team = "core"
+$saved = "no"
+h = Header("Sprint status")
+s = Section("Open issues: **" + $issues + "**")
+f = Fields([Field("Open", "" + $issues), Field("Done", "5"), Field("Status", "On track")])
+d = Divider()
+t = Table(["Task", "Owner", "State"], [["Login fix", "Ada", "Done"], ["Card API", "Linus", "In progress"], ["Docs", "Grace", "Todo"]])
+c = Chart("bar", ["Todo", "Doing", "Done"], [5, 3, 8], "Issues by state")
+q = Quote("Ship early, ship often")
+cd = Code("npm start", "bash")
+l = List(["first", "second"], true)
+img = Image("https://example.com/x.png", "team")
+md = Markdown("Some **bold** and [a link](https://example.com)")
+ctx = Context("Updated just now")
+sel = Select("priority", $priority, [Option("high", "High"), Option("low", "Low"), Option("all", "All")])
+frm = Form("New task", "Create", [TextInput("Title", $title), TextArea("Description", $desc), NumberInput("Points", $points), Select("team", $team, [Option("core", "Core"), Option("web", "Web")])], Action([@Set($saved, "yes"), @Set($issues, $issues + 1)]))
+link = LinkButton("Docs", "https://example.com/docs")
+row = Actions([link])
+status = Section("Priority: " + $priority + " · Open: " + $issues + " · Saved: " + $saved)
+root = Root([h, s, f, d, t, c, q, cd, l, img, md, ctx, sel, row, frm, status])
+`.trim(),
+
   teamsCounter: `
 $count = 0
 title = Header("Counter")

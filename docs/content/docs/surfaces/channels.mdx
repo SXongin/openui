@@ -1,7 +1,7 @@
 ---
 title: Channels
 sidebarTitle: Overview
-description: Render OpenUI Lang as native, interactive messages in Slack, Microsoft Teams, Discord, Telegram, and WhatsApp.
+description: Render OpenUI Lang as native, interactive messages in Slack, Microsoft Teams, Discord, Telegram, WhatsApp, and Feishu (Lark).
 ---
 
 Channels lets your agent answer in chat platforms with native, interactive cards instead of
@@ -32,8 +32,9 @@ format: field grids, buttons, forms, tables, and charts that work where your use
 | Discord         | Components V2        | `@openuidev/channels/discord`  |
 | Telegram        | Rich messages        | `@openuidev/channels/telegram` |
 | WhatsApp        | Interactive messages | `@openuidev/channels/whatsapp` |
+| Feishu (Lark)   | Card JSON 2.0        | `@openuidev/channels/feishu`   |
 
-On Slack, cards stream into the thread while the model writes them.
+On Slack and Feishu, cards can stream into the chat while the model writes them.
 
 ## How it works
 
@@ -102,5 +103,5 @@ app.event("app_mention", async ({ event, client }) => {
 await app.start();
 ```
 
-For Teams, Discord, Telegram, and WhatsApp, and for wiring up button clicks, tools, and charts, see
+For Teams, Discord, Telegram, WhatsApp, and Feishu, and for wiring up button clicks, tools, and charts, see
 the [`@openuidev/channels` API reference](/docs/api-reference/channels).

@@ -24,6 +24,7 @@ export default defineConfig([
   subpath("slack"),
   subpath("teams"),
   subpath("discord"),
+  subpath("feishu"),
   subpath("telegram"),
   subpath("whatsapp"),
   subpath("ui"),

@@ -8,6 +8,7 @@ import { buildScenarios } from "./fixtures/scenarios";
 import {
   validateDiscord,
   validateDiscordModal,
+  validateFeishu,
   validateSlack,
   validateSlackModal,
   validateTeams,
@@ -24,6 +25,8 @@ describe("golden scenarios conform to platform schemas", () => {
         assert.deepEqual(validateDiscordModal(value), []);
       } else if (key.includes("discord")) {
         assert.deepEqual(validateDiscord(value.output), []);
+      } else if (key.includes("feishu")) {
+        assert.deepEqual(validateFeishu(value.output), []);
       } else if (key.startsWith("modal:")) {
         assert.deepEqual(validateSlackModal(value), []);
       } else if (key.includes("teams")) {

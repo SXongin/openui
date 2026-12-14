@@ -5,6 +5,7 @@
 //   @openuidev/channels/teams     - Microsoft Teams Adaptive Cards 1.5
 //   @openuidev/channels/telegram  - Telegram Bot API rich messages
 //   @openuidev/channels/whatsapp  - WhatsApp Cloud API interactive messages
+//   @openuidev/channels/feishu    - Feishu (Lark) card JSON 2.0 messages
 //   @openuidev/channels/ui        - shared UI contracts (types only)
 //   @openuidev/channels/ui/charts - chart rasterizer (optional peer deps)
 export * from "./core";

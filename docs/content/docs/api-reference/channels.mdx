@@ -1,6 +1,6 @@
 ---
 title: "@openuidev/channels"
-description: API reference for rendering OpenUI Lang as native, interactive messages in Slack, Microsoft Teams, Discord, Telegram, and WhatsApp.
+description: API reference for rendering OpenUI Lang as native, interactive messages in Slack, Microsoft Teams, Discord, Telegram, WhatsApp, and Feishu (Lark).
 ---
 
 Use this package to answer in a chat platform with a native, interactive card instead of markdown.
@@ -34,16 +34,17 @@ renders empty charts on the server.
 
 ## Entry points
 
-| Entry point                     | Renders to                    | Channel           | `output` type    | Also exports                                        |
-| :------------------------------ | :---------------------------- | :---------------- | :--------------- | :-------------------------------------------------- |
-| `@openuidev/channels`           |                               |                   |                  | `createEngine`, `MemoryStore`, shared types         |
-| `@openuidev/channels/slack`     | Slack Block Kit               | `slackChannel`    | `SlackBlock[]`   | `createSlackUI`, `inputValue`, `viewValues`         |
-| `@openuidev/channels/teams`     | Teams Adaptive Cards 1.5      | `teamsChannel`    | `TeamsCard`      | `decodeSubmit`                                      |
-| `@openuidev/channels/discord`   | Discord Components V2         | `discordChannel`  | `DiscordMessage` | `decodeComponent`, `formModal`, `decodeModalSubmit` |
-| `@openuidev/channels/telegram`  | Telegram Rich Messages        | `telegramChannel` | `TgCard`         | `decodeCallback`, `encodeCallback`, `callbackFits`  |
-| `@openuidev/channels/whatsapp`  | WhatsApp interactive messages | `whatsappChannel` | `WaMessage[]`    | `decodeReplyId`, `encodeReplyId`, `typingIndicator` |
-| `@openuidev/channels/ui`        |                               |                   |                  | `ChartSpec`, `FieldSpec`, `FormSpec` types          |
-| `@openuidev/channels/ui/charts` | PNG                           |                   |                  | `renderChartPng`. Needs the optional peers          |
+| Entry point                     | Renders to                    | Channel           | `output` type    | Also exports                                                |
+| :------------------------------ | :---------------------------- | :---------------- | :--------------- | :---------------------------------------------------------- |
+| `@openuidev/channels`           |                               |                   |                  | `createEngine`, `MemoryStore`, shared types                 |
+| `@openuidev/channels/slack`     | Slack Block Kit               | `slackChannel`    | `SlackBlock[]`   | `createSlackUI`, `inputValue`, `viewValues`                 |
+| `@openuidev/channels/teams`     | Teams Adaptive Cards 1.5      | `teamsChannel`    | `TeamsCard`      | `decodeSubmit`                                              |
+| `@openuidev/channels/discord`   | Discord Components V2         | `discordChannel`  | `DiscordMessage` | `decodeComponent`, `formModal`, `decodeModalSubmit`         |
+| `@openuidev/channels/telegram`  | Telegram Rich Messages        | `telegramChannel` | `TgCard`         | `decodeCallback`, `encodeCallback`, `callbackFits`          |
+| `@openuidev/channels/whatsapp`  | WhatsApp interactive messages | `whatsappChannel` | `WaMessage[]`    | `decodeReplyId`, `encodeReplyId`, `typingIndicator`         |
+| `@openuidev/channels/feishu`    | Feishu card JSON 2.0          | `feishuChannel`   | `FeishuCard`     | `decodeCardAction`, `createCardPreview`                     |
+| `@openuidev/channels/ui`        |                               |                   |                  | `ChartSpec`, `FieldSpec`, `FormSpec` types                  |
+| `@openuidev/channels/ui/charts` | PNG                           |                   |                  | `renderChartPng`. Needs the optional peers                  |
 
 Slack has a high-level API, [`createSlackUI`](#createslackuioptions). The other platforms export a
 channel and a prompt builder that you drive with [`createEngine`](#createenginechannel-options).
@@ -197,7 +198,7 @@ timestamp as `messageId`.
 
 ## `createEngine(channel, options?)`
 
-The engine is what `createSlackUI` is built on, and the API for Teams, Discord, Telegram, and WhatsApp. It
+The engine is what `createSlackUI` is built on, and the API for Teams, Discord, Telegram, WhatsApp, and Feishu. It
 binds one platform's channel and returns functions over a program and its state. It stores nothing
 and never talks to a transport: you send the output and save the state.
 
@@ -273,7 +274,7 @@ input that is set to `value`, or a form's action looked up by form id.
 If the model output does not parse into a root component, `output` is the channel's error message
 rather than a thrown error.
 
-## Teams, Discord, Telegram, and WhatsApp
+## Teams, Discord, Telegram, WhatsApp, and Feishu
 
 Each platform subpath exports its channel, the helpers in the [entry points](#entry-points) table,
 and a prompt builder:
@@ -316,8 +317,8 @@ if (saved) {
 }
 ```
 
-`sendAdaptiveCard` and `updateAdaptiveCard` stand for your transport. Discord, Telegram, and
-WhatsApp follow the same pattern with their own channel and decoder.
+`sendAdaptiveCard` and `updateAdaptiveCard` stand for your transport. Discord, Telegram, WhatsApp,
+and Feishu follow the same pattern with their own channel and decoder.
 
 What to plan for on each platform:
 
@@ -346,6 +347,18 @@ What to plan for on each platform:
   (`Card(text, buttons?, footer?, image?)`), and `Location(latitude, longitude, name?, address?)`
   sends a native map pin. While the model generates, POST `typingIndicator(messageId)`
   to show "typing…" on the user's message.
+- **Feishu.** `output` is one card JSON 2.0 document. Send it with `im/v1/messages`
+  (`msg_type: "interactive"`) and update it in place with `im/v1/messages/:message_id` or CardKit.
+  Forms are inline (`TextInput`/`TextArea`/`NumberInput`/`Select`/`DatePicker`): every field is
+  submitted together and arrives as `action.form_value`; `decodeCardAction` restores the
+  `$variable` names, coerces numeric fields, and falls back to the submit button's `name` when
+  Feishu omits its `value`. Buttons, selects, and inputs carry
+  `behaviors: [{ type: "callback" }]`; answer within 3 seconds with a toast and/or the updated card.
+  Tables and charts are native (at most 5 each), and a card holds at most 200 elements. CardKit's
+  `streaming_mode` gives a native typewriter effect; `createCardPreview(edit, render)` is the
+  message-edit fallback for hosts without `cardkit:card:write`. `Image` renders as a markdown link:
+  both Feishu's native `img` element and markdown images need an uploaded `img_key`, not an
+  arbitrary URL.
 
 ## Charts
 
@@ -354,7 +367,8 @@ The model writes `Chart(type, labels, values, title?, series?, xLabel?, yLabel?)
 
 On Slack, charts render natively as `data_visualization` blocks. Slack allows two per message.
 Further charts become placeholder blocks, which the default `deliver` drops. If a workspace rejects
-native chart blocks, the default `deliver` sends the card without charts.
+native chart blocks, the default `deliver` sends the card without charts. Feishu renders native
+`chart` elements from a VChart `chart_spec` (up to five per card).
 
 Teams, Discord, Telegram, and WhatsApp receive charts as images. Each chart appears in `result.charts` as a
 `ChartSpec`, and in `output` as a marker your transport replaces with the uploaded image:
@@ -377,6 +391,7 @@ Pass `renderChartPng(spec, { theme: "dark" })` for a dark background that suits 
 | Discord  | Media gallery item whose URL is `attachment://` followed by the chart id and `.png`         |
 | Telegram | Photo block that references `attach://` followed by the chart id                            |
 | WhatsApp | Message that carries a `chartId`                                                            |
+| Feishu   | No marker: the card contains a native `chart` element                                       |
 
 ## Other exports
 
@@ -395,6 +410,8 @@ These are available for your own delivery, storage layout, components, or platfo
 | `@openuidev/channels/slack`    | `SlackUIOptions`, `SlackTools`, `SlackToolSpec`, `StreamedCard` | Types for `createSlackUI`, with `SlackUI` and `SlackDeliverArgs`                    |
 | `@openuidev/channels/telegram` | `richText`                                                      | Converts light inline markdown to Telegram rich text                                |
 | `@openuidev/channels/discord`  | `createCardPreview`, `DiscordCardPreview`, `IS_COMPONENTS_V2`   | Streams partial renders into a message through your edit function                   |
+| `@openuidev/channels/feishu`   | `createCardPreview`, `FeishuCardPreview`                        | Streams partial cards through your message-edit or CardKit update function          |
+| `@openuidev/channels/feishu`   | `decodeCardAction`                                               | Normalize `card.action.trigger` payloads into the engine's interaction shape        |
 
 When you call `createCardPreview` yourself, give it an engine created with `quiet: true` and no
 tool provider, so partial programs use query defaults instead of calling tools on every update.

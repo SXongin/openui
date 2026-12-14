@@ -17,15 +17,16 @@ the payload plus the contract for interpreting responses to it.
 openui-slack turns a natural-language request into an interactive Slack message. It is organized into
 three layers plus a chart renderer:
 
-| Layer | Files | Responsibility |
-|-------|-------|----------------|
-| Core (platform-agnostic) | `src/core/` — `engine.ts`, `walker.ts`, `store.ts`, `types.ts` | Parse OpenUI-lang, resolve state and queries, walk the tree via each component's render function; store interface |
-| Shared UI contracts | `src/ui/` — `types.ts`, `charts.tsx` | Platform-neutral UI types (ChartSpec, FieldSpec, FormSpec) and the chart rasterizer |
-| Slack library | `src/slack/` — `library.ts`, `modal.ts`, `payload.ts` | The Block Kit component vocabulary (schemas double as the prompt), modal building, payload normalizers |
-| WhatsApp library | `src/whatsapp/` — `library.ts`, `payload.ts` | The Cloud API vocabulary, honest to the platform: ≤3-button cards, list menus, coalesced text, multi-message output, no editing (interactions send new messages) |
-| Telegram library | `src/telegram/` — `library.ts`, `payload.ts` | Bot API 10.x Rich Messages: one card of typed blocks (headings, tables, quotes, checklists, expandable details, in-card charts) + inline keyboard, edited in place; 64-byte callback encoding |
-| Teams library | `src/teams/` — `library.ts`, `payload.ts` | Adaptive Cards 1.5: native Table/FactSet/Columns, INLINE forms (Input.* + batched Action.Submit → applyInteraction patch), edited in place |
-| Example host app | `examples/chat-sdk-bot/` + `examples/shared/` | Chat SDK transport (Slack socket mode + WhatsApp webhook), OpenUI Cloud Gateway calls with per-platform prompts, MCP connection, wiring engines + store |
+| Layer                    | Files                                                          | Responsibility                                                                                                                                                                                |
+| ------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core (platform-agnostic) | `src/core/` — `engine.ts`, `walker.ts`, `store.ts`, `types.ts` | Parse OpenUI-lang, resolve state and queries, walk the tree via each component's render function; store interface                                                                             |
+| Shared UI contracts      | `src/ui/` — `types.ts`, `charts.tsx`                           | Platform-neutral UI types (ChartSpec, FieldSpec, FormSpec) and the chart rasterizer                                                                                                           |
+| Slack library            | `src/slack/` — `library.ts`, `modal.ts`, `payload.ts`          | The Block Kit component vocabulary (schemas double as the prompt), modal building, payload normalizers                                                                                        |
+| WhatsApp library         | `src/whatsapp/` — `library.ts`, `payload.ts`                   | The Cloud API vocabulary, honest to the platform: ≤3-button cards, list menus, coalesced text, multi-message output, no editing (interactions send new messages)                              |
+| Telegram library         | `src/telegram/` — `library.ts`, `payload.ts`                   | Bot API 10.x Rich Messages: one card of typed blocks (headings, tables, quotes, checklists, expandable details, in-card charts) + inline keyboard, edited in place; 64-byte callback encoding |
+| Teams library            | `src/teams/` — `library.ts`, `payload.ts`                      | Adaptive Cards 1.5: native Table/FactSet/Columns, INLINE forms (Input.* + batched Action.Submit → applyInteraction patch), edited in place                                                    |
+| Feishu library           | `src/feishu/` — `library.ts`, `payload.ts`, `stream.ts`        | Card JSON 2.0: native table/chart, inline `form` (`action.form_value` → applyInteraction patch), `behaviors` callbacks, edit-in-place; CardKit streaming is host-owned                        |
+| Example host app         | `examples/chat-sdk-bot/` + `examples/shared/`                  | Chat SDK transport (Slack socket mode + WhatsApp webhook), OpenUI Cloud Gateway calls with per-platform prompts, MCP connection, wiring engines + store                                       |
 
 The UI runtime - the OpenUI-lang parser, state store, expression evaluator, and action model - comes
 from [`@openuidev/lang-core`](https://www.npmjs.com/package/@openuidev/lang-core). React is used only
@@ -171,26 +172,26 @@ call fails or no server is connected. `renderState` and `applyAction` are async 
 Defined in `src/slack/library.ts`; each entry's schema and description are compiled into the system
 prompt, and each entry carries its own Block Kit render function.
 
-| Component | Renders to | Notes |
-|-----------|------------|-------|
-| `Root([...])` | the message | required root; holds all children |
-| `Header(text)` | header block | plain text, ≤150 chars |
-| `Section(text, accessory?)` | section (mrkdwn) | Slack markdown; accessory: any control or `Image` |
-| `Context(text, images?)` | context block | small muted text, optional inline icons |
-| `Divider()` | divider | |
-| `Fields([Field(label, value)])` | section with fields | key/value grid, ≤10 |
-| `Image(url, alt)` | image block | public URL |
-| `Video(url, title, thumbnailUrl, description?)` | video block | embeddable https URL |
-| `Chart(type, labels, values, title?, series?, xLabel?, yLabel?)` | data_visualization block | `bar` / `line` / `pie` / `area`, native; ≤2/message, extras uploaded as images |
-| `Markdown(text)` / `Table(headers, rows)` / `RichText([Para/List/Quote/Code])` | markdown / table / rich_text blocks | display content |
-| `Actions([...controls])` | actions block | ≤25 controls |
-| `Button(label, action?, style?, confirm?)` | button | `primary`/`danger`, optional confirm dialog |
-| `LinkButton(label, url)` | button with `url` | opens a URL |
-| `Select` / `MultiSelect` / `Radio` / `Checkboxes` / `Overflow` | option controls | bound to `$variables`; built from `Option(value, label)` |
-| `DatePicker` / `TimePicker` / `DateTimePicker` | pickers | bound to `$variables` |
-| `UserSelect` / `MultiUserSelect` / `ChannelSelect` / `MultiChannelSelect` / `ConversationSelect` / `MultiConversationSelect` | entity selects | Slack-native pickers; values are Slack ids |
-| `TextBox(label, $var)` | input block in the message | submits on Enter (`dispatch_action`) |
-| `Form(title, submit, fields, action?)` | trigger button → modal | fields: `TextInput`/`TextArea`/`NumberInput`/`EmailInput`/`URLInput`/`Select`/`MultiSelect`/`DatePicker`/`TimePicker`/`DateTimePicker` |
+| Component                                                                                                                    | Renders to                          | Notes                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Root([...])`                                                                                                                | the message                         | required root; holds all children                                                                                                      |
+| `Header(text)`                                                                                                               | header block                        | plain text, ≤150 chars                                                                                                                 |
+| `Section(text, accessory?)`                                                                                                  | section (mrkdwn)                    | Slack markdown; accessory: any control or `Image`                                                                                      |
+| `Context(text, images?)`                                                                                                     | context block                       | small muted text, optional inline icons                                                                                                |
+| `Divider()`                                                                                                                  | divider                             |                                                                                                                                        |
+| `Fields([Field(label, value)])`                                                                                              | section with fields                 | key/value grid, ≤10                                                                                                                    |
+| `Image(url, alt)`                                                                                                            | image block                         | public URL                                                                                                                             |
+| `Video(url, title, thumbnailUrl, description?)`                                                                              | video block                         | embeddable https URL                                                                                                                   |
+| `Chart(type, labels, values, title?, series?, xLabel?, yLabel?)`                                                             | data_visualization block            | `bar` / `line` / `pie` / `area`, native; ≤2/message, extras uploaded as images                                                         |
+| `Markdown(text)` / `Table(headers, rows)` / `RichText([Para/List/Quote/Code])`                                               | markdown / table / rich_text blocks | display content                                                                                                                        |
+| `Actions([...controls])`                                                                                                     | actions block                       | ≤25 controls                                                                                                                           |
+| `Button(label, action?, style?, confirm?)`                                                                                   | button                              | `primary`/`danger`, optional confirm dialog                                                                                            |
+| `LinkButton(label, url)`                                                                                                     | button with `url`                   | opens a URL                                                                                                                            |
+| `Select` / `MultiSelect` / `Radio` / `Checkboxes` / `Overflow`                                                               | option controls                     | bound to `$variables`; built from `Option(value, label)`                                                                               |
+| `DatePicker` / `TimePicker` / `DateTimePicker`                                                                               | pickers                             | bound to `$variables`                                                                                                                  |
+| `UserSelect` / `MultiUserSelect` / `ChannelSelect` / `MultiChannelSelect` / `ConversationSelect` / `MultiConversationSelect` | entity selects                      | Slack-native pickers; values are Slack ids                                                                                             |
+| `TextBox(label, $var)`                                                                                                       | input block in the message          | submits on Enter (`dispatch_action`)                                                                                                   |
+| `Form(title, submit, fields, action?)`                                                                                       | trigger button → modal              | fields: `TextInput`/`TextArea`/`NumberInput`/`EmailInput`/`URLInput`/`Select`/`MultiSelect`/`DatePicker`/`TimePicker`/`DateTimePicker` |
 
 Intentionally not covered: `external_select`/`multi_external_select` (require a `block_suggestion`
 options endpoint), `file_input` and `rich_text_input` (complex payloads), `workflow_button`, and the
@@ -224,6 +225,10 @@ src/
   teams/              the Teams platform library (Adaptive Cards 1.5)
     library.ts        AC vocabulary (Table/FactSet/Columns/inline Input.*) + teamsChannel + prompt
     payload.ts        Action.Submit payload -> { actionId, patch }
+  feishu/             the Feishu (Lark) platform library (Card JSON 2.0)
+    library.ts        card vocabulary (markdown/table/chart/form/actions) + feishuChannel + prompt
+    payload.ts        card.action.trigger payload -> { actionId, value, patch }
+    stream.ts         createCardPreview: partial cards through a host edit function
   dev/
     chartverify.ts    render sample charts for visual inspection (no tokens)
 test/
