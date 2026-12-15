@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.0.0/schema.json",
+  "changelog": ["@changesets/changelog-github", { "repo": "thesysdev/openui" }],
+  "commit": false,
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "fixed": [
+    ["@openuidev/lang-core", "@openuidev/react-lang"],
+    ["@openuidev/react-headless", "@openuidev/react-ui"],
+    ["@openuidev/server", "openui-server"]
+  ],
+  "linked": [],
+  "ignore": ["@openuidev/docs"],
+  "privatePackages": { "version": true, "tag": false },
+  "bumpVersionsWithWorkspaceProtocolOnly": true
+}

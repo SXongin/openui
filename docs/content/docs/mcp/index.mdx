@@ -1,0 +1,36 @@
+---
+title: Coding Agent Setup
+description: Give your AI coding tools access to OpenUI with the agent skill or LLM-friendly docs.
+---
+
+## Agent Skill
+
+OpenUI ships an [Agent Skill](https://agentskills.io) that teaches AI coding assistants how to build Generative UI apps with OpenUI Lang. Once installed, your AI assistant can scaffold projects, define components, generate system prompts, wire up the `Renderer`, and debug malformed LLM output.
+
+Works with Claude Code, Cursor, GitHub Copilot, Codex, and any agent that supports the [agentskills.io](https://agentskills.io) standard.
+
+The skill and its supporting references are maintained in the [`thesysdev/skills`](https://github.com/thesysdev/skills/tree/main/skills/openui) repository.
+
+### Install via the skills CLI (recommended)
+
+```bash
+npx skills add thesysdev/skills --skill openui
+```
+
+### What the skill covers
+
+| Area               | Details                                                                       |
+| :----------------- | :---------------------------------------------------------------------------- |
+| Component design   | `defineComponent`, `createLibrary`, `.ref` composition, schema ordering       |
+| OpenUI Lang syntax | Expression types, positional args, forward references, streaming rules        |
+| System prompts     | `library.prompt()`, `preamble`, `additionalRules`, `examples`, CLI generation |
+| Rendering          | `<Renderer />`, progressive rendering, `onAction`, `onParseResult`            |
+| SDK packages       | `react-lang`, `react-headless`, `react-ui` — when to use each                 |
+| Debugging          | Diagnosing malformed output, validation errors, unresolved forward refs       |
+
+## LLM-friendly docs
+
+For tools that support `llms.txt`, or if you want to load docs directly into context:
+
+- [`/llms.txt`](/llms.txt) — index of all doc pages
+- [`/llms-full.txt`](/llms-full.txt) — full documentation in a single file

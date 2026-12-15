@@ -1,0 +1,112 @@
+/* The pill CTA, in four styles: primary and secondary, each on a light or a
+   dark page. Every one of them is the same shape with the same 28px disc at
+   its end; only the four colour tokens below change. Primary is black and
+   white; secondary is a subtle fill of the page's own ink, held by a
+   hairline. The disc is a subtle fill too, in the pill's own direction. */
+.button {
+  /* Secondary, light page. */
+  --btn-fill: rgba(10, 10, 10, 0.02);
+  --btn-ink: #0a0a0a;
+  --btn-edge: rgba(0, 0, 0, 0.08);
+  --btn-disc: #fff;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 3rem;
+  padding-left: 1.25rem;
+  /* Less the border, so the disc's inset matches its 10px top and bottom. */
+  padding-right: calc(0.625rem - 1px);
+  border: 1px solid var(--btn-edge);
+  border-radius: 9999px;
+  background: var(--btn-fill);
+  color: var(--btn-ink);
+  font-family: "Inter Display", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  /* A long, soft ease-out, so the pill settles into its hover size rather
+     than snapping to it. */
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Primary, light page. */
+.primary {
+  --btn-fill: #0a0a0a;
+  --btn-ink: #fff;
+  --btn-edge: rgba(255, 255, 255, 0.12);
+  --btn-disc: #1e1e21;
+}
+
+/* Secondary, dark page. */
+[data-theme="dark"] .button {
+  --btn-fill: rgba(255, 255, 255, 0.06);
+  --btn-ink: #fff;
+  --btn-edge: rgba(255, 255, 255, 0.08);
+  --btn-disc: #1e1e21;
+}
+
+/* Primary, dark page. */
+[data-theme="dark"] .primary {
+  --btn-fill: #fff;
+  --btn-ink: #0a0a0a;
+  --btn-edge: rgba(0, 0, 0, 0.08);
+  --btn-disc: #fff;
+}
+
+/* Tertiary, both themes: secondary without its fill, for grey bands. After
+   the dark-page rule above, so it wins there too. */
+.tertiary,
+[data-theme="dark"] .tertiary {
+  --btn-fill: transparent;
+}
+
+/* Hover, all three variants: the pill grows a touch; its fill stays put.
+   Pointer devices only, so a tap never leaves it grown. */
+@media (hover: hover) {
+  .button:hover {
+    transform: scale(1.015);
+  }
+}
+
+/* No growing for anyone who has asked for less motion. */
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .button:hover {
+    transform: none;
+  }
+}
+
+.label {
+  line-height: 1.5rem;
+}
+
+/* No disc: the right padding matches the left. */
+.plain {
+  padding-right: 1.25rem;
+}
+
+/* The disc at the pill's end: a solid step off the pill's own fill, held by
+   a hairline, with a soft drop under it. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--btn-edge);
+  border-radius: 9999px;
+  background: var(--btn-disc);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  color: var(--btn-ink);
+}
+
+/* Mobile: full-width pill so every CTA shares one footprint with the hero. */
+@media (max-width: 767px) {
+  .button {
+    width: 100%;
+    max-width: 320px;
+    justify-content: space-between;
+  }
+}

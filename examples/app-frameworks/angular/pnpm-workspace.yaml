@@ -1,0 +1,18 @@
+# Native build scripts pnpm may run (package.json "pnpm" covers older pnpm versions).
+onlyBuiltDependencies:
+  - "@openuidev/lang-core"
+  - "@parcel/watcher"
+  - "@tailwindcss/oxide"
+  - esbuild
+  - lmdb
+  - msgpackr-extract
+allowBuilds:
+  "@openuidev/lang-core": true
+  "@parcel/watcher": true
+  "@tailwindcss/oxide": true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+packages: ["."]
+minimumReleaseAgeExclude:
+  - "@openuidev/*"

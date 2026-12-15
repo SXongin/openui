@@ -1,0 +1,114 @@
+---
+title: API Reference
+description: Reference for every OpenUI package, grouped by what it does.
+---
+
+## Where to start
+
+- **A React chat app, fast:** [`@openuidev/react-ui`](/docs/api-reference/react-ui) gives you `AgentInterface`, a ready-made chat surface.
+- **Your own React chat UI:** [`@openuidev/react-headless`](/docs/api-reference/react-headless) for chat state and streaming, with [`@openuidev/react-lang`](/docs/api-reference/react-lang) to render OpenUI Lang.
+- **A Slack, Teams, Telegram, or WhatsApp bot:** [`@openuidev/channels`](/docs/api-reference/channels) renders OpenUI Lang as native, interactive messages.
+- **A backend, or a framework other than React:** [`@openuidev/lang-core`](https://github.com/thesysdev/openui/tree/main/packages/lang-core) for prompts and parsing, or the [Vue](/docs/api-reference/vue-lang), [Svelte](/docs/api-reference/svelte-lang), [Angular](/docs/api-reference/angular-lang), [SwiftUI](/docs/api-reference/swift-lang), or [Jetpack Compose](/docs/api-reference/kotlin-lang) bindings.
+
+## Core
+
+<Cards>
+  <Card
+    title="@openuidev/lang-core"
+    href="https://github.com/thesysdev/openui/tree/main/packages/lang-core"
+  >
+    Framework-agnostic parser, prompt generation, and runtime for OpenUI Lang. Docs on GitHub.
+  </Card>
+</Cards>
+
+## Renderers
+
+<Cards>
+  <Card title="@openuidev/react-lang" href="/docs/api-reference/react-lang">
+    Define component libraries, generate prompts, and render streamed OpenUI Lang in React.
+  </Card>
+  <Card title="@openuidev/vue-lang" href="/docs/api-reference/vue-lang">
+    Vue 3 bindings to define components and render streamed OpenUI Lang.
+  </Card>
+  <Card title="@openuidev/svelte-lang" href="/docs/api-reference/svelte-lang">
+    Svelte 5 bindings to define components and render streamed OpenUI Lang.
+  </Card>
+  <Card title="@openuidev/angular-lang" href="/docs/api-reference/angular-lang">
+    Angular bindings to define components and render streamed OpenUI Lang.
+  </Card>
+  <Card title="OpenUI for SwiftUI" href="/docs/api-reference/swift-lang">
+    Swift macros and SwiftUI views to define components and render streamed OpenUI Lang.
+  </Card>
+  <Card title="OpenUI for Jetpack Compose" href="/docs/api-reference/kotlin-lang">
+    Kotlin annotations and composables to define components and render streamed OpenUI Lang.
+  </Card>
+</Cards>
+
+## Chat
+
+<Cards>
+  <Card title="@openuidev/react-headless" href="/docs/api-reference/react-headless">
+    Chat state, thread hooks, and stream adapters, with no UI.
+  </Card>
+  <Card title="@openuidev/react-ui" href="/docs/api-reference/react-ui">
+    `AgentInterface`, a ready-made chat surface with thread history.
+  </Card>
+</Cards>
+
+## Agent integrations
+
+<Cards>
+  <Card title="@openuidev/assistant-ui" href="/docs/api-reference/assistant-ui">
+    OpenUI tool renderers and model instructions for assistant-ui apps.
+  </Card>
+  <Card title="@openuidev/langchain" href="/docs/api-reference/langchain">
+    Relay LangChain and LangGraph agent streams to an OpenUI frontend.
+  </Card>
+  <Card title="@openuidev/a2ui" href="/docs/api-reference/a2ui">
+    A2UI v1.0 client that uses OpenUI Lang for component payloads.
+  </Card>
+</Cards>
+
+## Chat platforms
+
+<Cards>
+  <Card title="@openuidev/channels" href="/docs/api-reference/channels">
+    Native, interactive cards for Slack, Microsoft Teams, Telegram, and WhatsApp.
+  </Card>
+</Cards>
+
+## Server
+
+<Cards>
+  <Card title="@openuidev/server" href="/docs/api-reference/server">
+    Autofix and conversation history for OpenUI Gateway.
+  </Card>
+  <Card title="openui-server" href="/docs/api-reference/server-python">
+    The same client for Python servers.
+  </Card>
+</Cards>
+
+## Component libraries
+
+<Cards>
+  <Card title="@openuidev/react-email" href="/docs/api-reference/react-email">
+    Email components and prompt options for model-generated emails.
+  </Card>
+</Cards>
+
+## Tooling
+
+<Cards>
+  <Card title="@openuidev/cli" href="/docs/api-reference/cli">
+    Scaffold apps, generate prompts and library specs, and deploy.
+  </Card>
+  <Card title="@openuidev/devtools" href="/docs/api-reference/devtools">
+    Development-only widget that shows captured errors and stack traces.
+  </Card>
+  <Card
+    title="@openuidev/browser-bundle"
+    href="https://github.com/thesysdev/openui/tree/main/packages/browser-bundle"
+  >
+    Script-tag bundle for CDN, iframe, and no-build embeds. Docs on GitHub.
+  </Card>
+</Cards>
